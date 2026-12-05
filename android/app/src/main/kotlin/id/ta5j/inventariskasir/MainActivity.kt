@@ -1,6 +1,7 @@
 package id.ta5j.inventariskasir
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.os.BatteryManager
 import android.os.Build
 import android.os.VibrationEffect
@@ -28,10 +29,12 @@ class MainActivity : FlutterActivity() {
                             result.error("UNAVAILABLE", "Level baterai tidak tersedia", null)
                         }
                     }
+                    "hasVibrator" -> {
+                        result.success(getVibrator().hasVibrator())
+                    }
                     "vibrate" -> {
                         val duration = (call.argument<Int>("duration") ?: 100).toLong()
-                        vibrate(duration)
-                        result.success(true)
+                        result.success(vibrate(duration))
                     }
                     "getDeviceInfo" -> {
                         result.success(
@@ -53,22 +56,38 @@ class MainActivity : FlutterActivity() {
         return manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
     }
 
-    private fun vibrate(duration: Long) {
-        val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    private fun getVibrator(): Vibrator {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val manager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
             manager.defaultVibrator
         } else {
             @Suppress("DEPRECATION")
             getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         }
+    }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrator.vibrate(
-                VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE)
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(duration)
+    /** true jika perintah getar berhasil dikirim, false jika terjadi error. */
+    private fun vibrate(duration: Long): Boolean {
+        return try {
+            val vibrator = getVibrator()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val amplitude = if (vibrator.hasAmplitudeControl()) 255
+                else VibrationEffect.DEFAULT_AMPLITUDE
+                val effect = VibrationEffect.createOneShot(duration, amplitude)
+                // Atribut alarm supaya getar tidak ditekan oleh setelan sentuhan/hemat daya
+                val attributes = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(effect, attributes)
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(duration)
+            }
+            true
+        } catch (e: Exception) {
+            false
         }
     }
 }

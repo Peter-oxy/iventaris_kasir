@@ -32,9 +32,10 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _battery = level);
   }
 
-  Future<void> _showDeviceInfo() async {
+     Future<void> _showDeviceInfo() async {
     await _loadBattery();
     final info = await _device.getDeviceInfo();
+    final vibStatus = await _device.vibratorStatus();
     if (!mounted) return;
     await showDialog<void>(
       context: context,
@@ -44,10 +45,26 @@ class _HomeScreenState extends State<HomeScreen> {
           info == null
               ? 'Info perangkat tidak tersedia.'
               : 'Perangkat: ${info['manufacturer']} ${info['model']}\n'
-                    'Android: ${info['androidVersion']}\n'
-                    'Baterai: ${_battery ?? '-'}%',
+                  'Android: ${info['androidVersion']}\n'
+                  'Baterai: ${_battery ?? '-'}%\n'
+                  'Motor getar: $vibStatus',
         ),
         actions: [
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              final ok = await _device.vibrate(duration: 400);
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(ok
+                      ? 'Perintah getar terkirim'
+                      : 'Perintah getar gagal (cek build ulang APK)'),
+                ),
+              );
+            },
+            child: const Text('Tes Getar'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Tutup'),
@@ -196,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     );
                   }
-                  await _device.vibrate(duration: 80);
+                  await _device.vibrate(duration: 200);
                 },
                 child: Text(item == null ? 'Simpan' : 'Perbarui'),
               ),
@@ -341,7 +358,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           confirm: () => _confirmDelete(it),
                           onDelete: () {
                             p.delete(it.id);
-                            _device.vibrate(duration: 120);
+                            _device.vibrate(duration: 300);
                           },
                         );
                       },
