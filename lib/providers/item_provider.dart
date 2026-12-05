@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/item_model.dart';
 import '../services/firestore_service.dart';
 import 'view_state.dart';
@@ -17,20 +19,22 @@ class ItemProvider extends ChangeNotifier {
     state = ViewState.loading;
     notifyListeners();
 
-    _sub = _service.streamItems(uid).listen(
-      (data) {
-        // Sorting di sisi client (Dart), bukan orderBy Firestore
-        data.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-        items = data;
-        state = data.isEmpty ? ViewState.empty : ViewState.loaded;
-        notifyListeners();
-      },
-      onError: (e) {
-        errorMessage = e.toString();
-        state = ViewState.error;
-        notifyListeners();
-      },
-    );
+    _sub = _service
+        .streamItems(uid)
+        .listen(
+          (data) {
+            // Sorting di sisi client (Dart), bukan orderBy Firestore
+            data.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+            items = data;
+            state = data.isEmpty ? ViewState.empty : ViewState.loaded;
+            notifyListeners();
+          },
+          onError: (e) {
+            errorMessage = e.toString();
+            state = ViewState.error;
+            notifyListeners();
+          },
+        );
   }
 
   void stop() {
@@ -41,14 +45,16 @@ class ItemProvider extends ChangeNotifier {
   }
 
   Future<void> add(String uid, String name, int stock, double price) =>
-      _service.addItem(ItemModel(
-        id: '',
-        name: name,
-        stock: stock,
-        price: price,
-        createdAt: DateTime.now(),
-        uid: uid,
-      ));
+      _service.addItem(
+        ItemModel(
+          id: '',
+          name: name,
+          stock: stock,
+          price: price,
+          createdAt: DateTime.now(),
+          uid: uid,
+        ),
+      );
 
   Future<void> update(ItemModel item) => _service.updateItem(item);
   Future<void> delete(String id) => _service.deleteItem(id);

@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'firebase_options.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
@@ -27,7 +28,10 @@ ThemeData _buildTheme() {
       scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
-          fontSize: 22, fontWeight: FontWeight.w700, color: Color(0xFF1B1B1F)),
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        color: Color(0xFF1B1B1F),
+      ),
     ),
     cardTheme: CardThemeData(
       color: Colors.white,
@@ -71,12 +75,14 @@ ThemeData _buildTheme() {
       elevation: 8,
       height: 68,
       indicatorColor: scheme.primaryContainer,
-      labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
-            fontSize: 12,
-            fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : FontWeight.w500,
-          )),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+        ),
+      ),
     ),
   );
 }

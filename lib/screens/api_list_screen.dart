@@ -78,7 +78,7 @@ class _ApiListScreenState extends State<ApiListScreen> {
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             itemCount: api.products.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (_, i) {
               final pr = api.products[i];
               return Card(
@@ -87,24 +87,31 @@ class _ApiListScreenState extends State<ApiListScreen> {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ApiDetailScreen(productId: pr.id),
+                      builder: (_) => ApiDetailScreen(
+                        productId: pr.id,
+                        thumbnail: pr.thumbnail,
+                      ),
                     ),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            width: 70,
-                            height: 70,
-                            color: cs.surfaceContainerHighest,
-                            child: Image.network(
-                              pr.thumbnail,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
-                                  const Icon(Icons.image_not_supported),
+                        // ANIMASI HERO: gambar produk 'terbang' ke layar Detail
+                        Hero(
+                          tag: 'produk-${pr.id}',
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              width: 70,
+                              height: 70,
+                              color: cs.surfaceContainerHighest,
+                              child: Image.network(
+                                pr.thumbnail,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) =>
+                                    const Icon(Icons.image_not_supported),
+                              ),
                             ),
                           ),
                         ),

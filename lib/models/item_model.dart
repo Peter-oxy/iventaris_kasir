@@ -30,13 +30,14 @@ class ItemModel {
   }
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'stock': stock,
-        'price': price,
-        'createdAt': Timestamp.fromDate(createdAt), // field bertipe Timestamp
-        'uid': uid,
-      };
+    'name': name,
+    'stock': stock,
+    'price': price,
+    'createdAt': Timestamp.fromDate(createdAt), // field bertipe Timestamp
+    'uid': uid,
+  };
 }
+
 // ===== Helper format (dipakai di semua layar) =====
 const double kKursUsdKeRp = 18000; // ubah sesuai kebutuhan
 

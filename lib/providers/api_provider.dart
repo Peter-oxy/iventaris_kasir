@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../models/product_model.dart';
 import '../services/api_service.dart';
 import 'view_state.dart';
 
 class ApiProvider extends ChangeNotifier {
-  final ApiService _service = ApiService();
+  /// [service] bisa diganti (misalnya fake saat testing).
+  ApiProvider({ApiService? service}) : _service = service ?? ApiService();
+
+  final ApiService _service;
 
   ViewState state = ViewState.loading;
   List<ProductModel> products = [];

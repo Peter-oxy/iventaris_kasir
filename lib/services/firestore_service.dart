@@ -1,9 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/item_model.dart';
 
 class FirestoreService {
-  final CollectionReference<Map<String, dynamic>> _col =
-      FirebaseFirestore.instance.collection('items');
+  final CollectionReference<Map<String, dynamic>> _col = FirebaseFirestore
+      .instance
+      .collection('items');
 
   // STREAM (realtime) - tanpa orderBy, hanya where 1 field (tidak butuh index)
   Stream<List<ItemModel>> streamItems(String uid) {
@@ -22,10 +24,10 @@ class FirestoreService {
   Future<void> addItem(ItemModel item) => _col.add(item.toMap());
 
   Future<void> updateItem(ItemModel item) => _col.doc(item.id).update({
-        'name': item.name,
-        'stock': item.stock,
-        'price': item.price,
-      });
+    'name': item.name,
+    'stock': item.stock,
+    'price': item.price,
+  });
 
   Future<void> deleteItem(String id) => _col.doc(id).delete();
 }

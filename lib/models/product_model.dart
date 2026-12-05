@@ -20,13 +20,13 @@ class ProductModel {
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> j) => ProductModel(
-        id: j['id'],
-        title: j['title'] ?? '',
-        description: j['description'] ?? '',
-        category: j['category'] ?? '',
-        brand: j['brand'] ?? '-',
-        price: (j['price'] as num?)?.toDouble() ?? 0,
-        rating: (j['rating'] as num?)?.toDouble() ?? 0,
-        thumbnail: j['thumbnail'] ?? '',
-      );
+    id: j['id'],
+    title: j['title'] ?? '',
+    description: j['description'] ?? '',
+    category: j['category'] ?? '',
+    brand: j['brand'] ?? '-',
+    price: (j['price'] as num?)?.toDouble() ?? 0,
+    rating: (j['rating'] as num?)?.toDouble() ?? 0,
+    thumbnail: j['thumbnail'] ?? '',
+  );
 }
